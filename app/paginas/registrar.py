@@ -1,11 +1,12 @@
-"""Pantallas «Registrar brote» y «Resultado» (RF01, RF02, RF03, RF05; RNF01, RNF02)."""
+"""Pantallas «Registrar brote» y «Resultado» (RF01, RF02, RF03, RF05; RNF01, RNF02, RNF06)."""
 import time
 from datetime import date, timedelta
 
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from comun import PR, cargar_explicador, cargar_modelo, nombre_region, porcentaje
+from comun import PR, cargar_explicador, cargar_modelo, conectar_registro, nombre_region, porcentaje
+from src import registro as REG
 
 art = cargar_modelo()
 cat = art["catalogos"]
@@ -78,15 +79,17 @@ if calcular:
     fila = PR.preparar_brote(entrada, art)
     res = PR.predecir(fila, art)
     factores, base = PR.explicar(fila, art, cargar_explicador())
+    ms = 1000 * (time.perf_counter() - t0)
+    ident = REG.guardar_prediccion(conectar_registro(), entrada, res, art["version"])          # registro para el monitoreo (RNF06)
     st.session_state["ultimo"] = {"entrada": entrada, "resultado": res, "factores": factores, "base": base,
-                                  "ms": 1000 * (time.perf_counter() - t0)}
+                                  "ms": ms, "id": ident}
 
 if "ultimo" in st.session_state:
     u = st.session_state["ultimo"]
     res, factores, base, e = u["resultado"], u["factores"], u["base"], u["entrada"]
     st.divider()
     st.header("Probabilidad de diagnóstico específico")
-    st.caption(f"{e['comuna']}, {nombre_region(e['region'])} · {e['alimento']} · notificado el "
+    st.caption(f"Brote {u['id']} · {e['comuna']}, {nombre_region(e['region'])} · {e['alimento']} · notificado el "
                f"{e['fecha_notificacion']:%d-%m-%Y}")
 
     c1, c2 = st.columns(2)
@@ -165,3 +168,5 @@ if "ultimo" in st.session_state:
     st.caption(f"Probabilidad calibrada para un brote que se confirme como ETA. Es un apoyo a la priorización "
                f"y no reemplaza el criterio del profesional a cargo. Calculada en {u['ms']:.0f} ms con el modelo "
                f"v{art['version']}.")
+    st.success(f"Predicción registrada como **{u['id']}**. Cuando se cierre la investigación, registre el "
+               "resultado real en la página «Resultado real y monitoreo».")

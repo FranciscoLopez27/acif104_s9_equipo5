@@ -34,6 +34,18 @@ def cargar_explicador():
     return shap.TreeExplainer(art["modelo"], data=fondo, feature_perturbation="interventional")
 
 
+@st.cache_resource
+def conectar_registro():
+    """Base de datos del registro. En Streamlit Cloud, la dirección de PostgreSQL se guarda como secreto
+    (REGISTRO_DB_URL); si no existe, se usa un archivo SQLite local (útil para ejecutar en un computador)."""
+    from src import registro as REG
+    try:
+        url = st.secrets.get("REGISTRO_DB_URL")
+    except Exception:                                # no hay archivo de secretos
+        url = None
+    return REG.crear_motor(url)
+
+
 def nombre_region(region):
     """'Del bíobío' → 'Biobío'; 'Metropolitana de santiago' → 'Metropolitana de Santiago'."""
     for prefijo in ("Del ", "De "):

@@ -13,6 +13,7 @@ art = cargar_modelo()
 
 paginas = [
     st.Page("paginas/registrar.py", title="Registrar brote", icon="📝", default=True),
+    st.Page("paginas/monitoreo.py", title="Resultado real y monitoreo", icon="📈"),
 ]
 navegacion = st.navigation(paginas)
 
