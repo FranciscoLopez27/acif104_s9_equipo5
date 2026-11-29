@@ -84,6 +84,7 @@ with st.container(border=True):
                            "conclusion", "diagnostico", "agente"]].copy()
         vista["region"] = vista["region"].map(nombre_region)
         vista["prob_real"] = (100 * vista["prob_real"]).round(0).astype(int).astype(str) + "%"
+        vista = vista.astype(object).where(vista.notna(), "—")               # vacíos: "—" en vez de None
         st.dataframe(vista.rename(columns={"id": "Brote", "fecha_notificacion": "Notificación", "region": "Región",
                                            "comuna": "Comuna", "alimento": "Alimento", "prob_real": "Probabilidad",
                                            "nivel": "Nivel", "conclusion": "Conclusión",

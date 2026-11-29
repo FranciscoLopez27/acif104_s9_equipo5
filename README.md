@@ -1,17 +1,16 @@
-# Predicción del diagnóstico específico en brotes de ETA en Chile
+# Priorización de brotes de ETA: predicción del diagnóstico específico
 
-Proyecto del curso **Aprendizaje de Máquinas (ACIF104)**, Universidad Andrés Bello.
-Integrantes: Sandro Pizarro y Francisco López.
+Proyecto del curso **Aprendizaje de Máquinas (ACIF104)**, Universidad Andrés Bello. Equipo 5: Sandro Pizarro y Francisco López.
 
-Modelo de clasificación que estima, **al momento de la notificación**, la probabilidad de que un brote de enfermedad transmitida por alimentos (ETA) llegue a **diagnóstico específico** (agente identificado). Busca apoyar a las SEREMI de Salud en la priorización de la investigación de laboratorio.
+Sistema que estima, **al momento de la notificación**, la probabilidad de que un brote de enfermedad transmitida por alimentos (ETA) llegue a **diagnóstico específico** (agente identificado), como apoyo a la priorización de la investigación en las SEREMI de Salud.
 
-- **Datos:** base de brotes de ETA 2011–2025 por comuna del DEIS, Ministerio de Salud de Chile (16.856 brotes, 41 variables), incluida en `data/`.
-- **Modelo final:** Random Forest con ponderación de clases, entrenado con brotes 2012–2022.
-- **Maqueta de la aplicación:** https://franciscolopez27.github.io/acif104-brotes-eta/ (carpeta `docs/`).
+- **Aplicación:** https://priorizacion-eta.streamlit.app (Streamlit Community Cloud)
+- **Datos:** base de brotes de ETA 2011–2025 por comuna del DEIS, Ministerio de Salud de Chile (16.856 brotes, 41 variables), en `data/`.
+- **Modelo:** Random Forest con ponderación de clases y calibración de Platt.
 
 ## Resultados principales
 
-Evaluación con brotes **no vistos** en el entrenamiento (prueba 2023–2025, 4.493 brotes, 17,7% con diagnóstico específico):
+**Modelo de evaluación** (entrenado con 2012–2022, evaluado una sola vez con brotes no vistos de 2023–2025; 4.493 brotes, 17,7% con diagnóstico específico):
 
 | Modelo | AUC-PR (IC 95%) | Exhaustividad | Precisión |
 |---|---|---|---|
@@ -20,89 +19,90 @@ Evaluación con brotes **no vistos** en el entrenamiento (prueba 2023–2025, 4.
 | MLP refinado (promedio de 5 semillas) | 0,445 (0,410–0,483) | 0,448 | 0,413 |
 | Regresión logística (ponderación) | 0,422 (0,394–0,459) | 0,802 | 0,356 |
 
-Línea base del AUC-PR (clasificador al azar): 0,177. El umbral de decisión (0,397) se eligió con validación cruzada temporal para lograr una exhaustividad ≥ 0,70 (requisito RNF05). La variable más influyente según SHAP es la tasa histórica de diagnóstico de la región.
+Línea base del AUC-PR: 0,177. La **calibración de Platt** baja el puntaje de Brier de 0,129 a 0,114 y la probabilidad media de 0,296 a 0,187 (proporción real: 0,177), sin cambiar el orden de los brotes.
+
+**Modelo de producción** (el que usa la aplicación): mismo procedimiento, entrenado con 2012–2025. En la validación cruzada temporal 2019–2025 obtiene un puntaje de Brier de 0,117; su umbral para una exhaustividad ≥ 0,70 (RNF05) es 0,245.
 
 ## Estructura del repositorio
 
 ```
-acif104-brotes-eta/
+acif104_s9_equipo5/
 ├── data/                     Base de datos del DEIS (Excel) y su descripción
-├── src/                      Código reutilizable del proyecto
-│   ├── config.py             Rutas, semilla, variables y estilo de gráficos
-│   ├── datos.py              Carga, limpieza, variables, partición temporal y codificación
-│   ├── balanceo.py           Ponderación de clases, SMOTE-NC y submuestreo
-│   ├── modelos_ml.py         Regresión logística, Random Forest y gradient boosting
-│   ├── redes.py              MLP, MLP con embeddings y Transformer tabular (PyTorch)
-│   └── evaluacion.py         Métricas, umbral para recall ≥ 0,70 e intervalos por bootstrap
+├── src/                      BACKEND: código reutilizable (ver src/README.md)
+├── app/                      FRONTEND: aplicación en Streamlit (ver app/README.md)
+├── scripts/
+│   └── entrenar_modelo.py    Reentrena el modelo de producción y guarda el artefacto
+├── modelos/
+│   └── modelo_v1.joblib      Modelo de producción (artefacto que carga la aplicación)
 ├── notebooks/
 │   ├── 01_analisis_exploratorio.ipynb       Completitud, correctitud, atípicos, tendencias y partición
 │   ├── 02_modelos_iniciales.ipynb           3 técnicas de ML y 3 redes × 4 escenarios de balanceo
-│   └── 03_refinamiento_y_evaluacion.ipynb   Semillas, IC, refinamiento del MLP, umbral, sesgo de selección, SHAP
+│   ├── 03_refinamiento_y_evaluacion.ipynb   Semillas, IC, refinamiento del MLP, umbral, prueba, región, sesgo, SHAP
+│   └── 04_calibracion_y_modelo_final.ipynb  Calibración y modelo de producción
 ├── results/
 │   ├── figuras/              Figuras generadas por los notebooks (PNG)
 │   └── tablas/               Tablas generadas por los notebooks (CSV, prefijo = notebook)
-├── docs/                     Maqueta navegable de la aplicación (GitHub Pages)
-└── requirements.txt          Dependencias
+├── .streamlit/config.toml    Tema de la aplicación
+└── requirements.txt          Dependencias de los notebooks (versiones exactas)
 ```
 
-## Instalación y ejecución
+## Instalación
 
-Los notebooks se ejecutan **en orden** (01 → 02 → 03). Cada uno guarda sus figuras y tablas en `results/`.
-
-### Opción A: Google Colab (recomendada)
-
-1. En Colab: **Archivo → Abrir cuaderno → GitHub**, escribir `FranciscoLopez27/acif104-brotes-eta` y elegir un notebook de `notebooks/`.
-2. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → GPU T4** (necesario para los notebooks 02 y 03).
-3. **Entorno de ejecución → Ejecutar todas.** La primera celda clona el repositorio e instala lo que falta (`imbalanced-learn` y `shap`).
-
-### Opción B: entorno local (VS Code o Jupyter)
-
-Requiere Python 3.10 o superior.
+Requiere **Python 3.13** (la versión de Google Colab con que se obtuvieron los resultados).
 
 ```bash
-git clone https://github.com/FranciscoLopez27/acif104-brotes-eta.git
-cd acif104-brotes-eta
+git clone https://github.com/FranciscoLopez27/acif104_s9_equipo5.git
+cd acif104_s9_equipo5
 python -m venv .venv
 # Windows:
 .venv\Scripts\activate
 # macOS / Linux:
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt          # notebooks y script de entrenamiento
+pip install -r app/requirements.txt      # aplicación
 ```
 
-**GPU NVIDIA (opcional):** para entrenar las redes con CUDA, instalar PyTorch con el comando que indica https://pytorch.org/get-started/locally/ según la versión de CUDA (se revisa con `nvidia-smi`). Sin GPU, las redes se entrenan en CPU, más lento.
+**GPU (opcional):** las redes de los notebooks 02 y 03 se entrenaron con PyTorch 2.14.1 con CUDA 13.0 (GPU T4 de Colab). En Linux, `pip install torch==2.14.1` instala la versión con CUDA; en Windows, seguir las instrucciones de https://pytorch.org/get-started/locally/. Sin GPU, las redes se entrenan en CPU, más lento.
 
-Luego abrir los notebooks en VS Code (extensión Jupyter, kernel `.venv`) o con `jupyter notebook` y ejecutar todas las celdas. La primera celda detecta el entorno local y ajusta la carpeta de trabajo.
+## Ejecución
 
-### Tiempos aproximados (GPU T4 de Colab)
+### 1. Notebooks (entrenamiento, validación y evaluación)
 
-| Notebook | Tiempo |
+Se ejecutan **en orden** (01 → 04); cada uno guarda sus figuras y tablas en `results/`.
+
+- **Google Colab (recomendado):** Archivo → Abrir cuaderno → GitHub → `FranciscoLopez27/acif104_s9_equipo5`. Usar **GPU T4** para los notebooks 02 y 03. La primera celda clona el repositorio e instala lo que falta.
+- **Local (VS Code o Jupyter):** abrir los notebooks con el kernel del entorno `.venv`. La primera celda detecta el entorno local.
+
+| Notebook | Tiempo aproximado (GPU T4) |
 |---|---|
 | 01 Análisis exploratorio | < 1 minuto |
 | 02 Modelos iniciales | 5–10 minutos |
 | 03 Refinamiento y evaluación | 20–30 minutos |
+| 04 Calibración y modelo final | 2–3 minutos (no necesita GPU) |
+
+### 2. Reentrenar el modelo de producción (despliegue)
+
+```bash
+python scripts/entrenar_modelo.py                         # todos los años de data/, guarda modelos/modelo_v1.joblib
+python scripts/entrenar_modelo.py --version 1.1 --salida modelos/modelo_v1_1.joblib
+```
+
+Para el reentrenamiento anual: reemplazar el Excel de `data/` por la nueva base del DEIS y ejecutar el script. Muestra el desempeño de cada año en la validación cruzada temporal y avisa los años bajo la meta de exhaustividad.
+
+### 3. Aplicación
+
+```bash
+streamlit run app/app.py
+```
+
+Se abre en http://localhost:8501. Sin configuración adicional, los registros se guardan en un archivo SQLite local (`datos_app/registro.db`). Las instrucciones para usar PostgreSQL y para publicar en Streamlit Community Cloud están en [`app/README.md`](app/README.md).
 
 ## Reproducibilidad
 
-- Semilla fija (`SEMILLA = 42` en `src/config.py`); los experimentos de robustez usan 5 semillas.
-- Los modelos de ML son reproducibles exactamente. Las redes en GPU pueden variar en el tercer decimal porque algunas operaciones de CUDA no son deterministas.
-- Partición temporal: entrenamiento 2012–2020, validación 2021–2022 y prueba 2023–2025. Toda transformación (codificación, imputación, agrupación de categorías, tasa histórica regional) se ajusta solo con años anteriores para evitar la fuga de información.
-
-## Uso de los módulos
-
-```python
-from src import datos as D, balanceo as B, modelos_ml as ML, evaluacion as E
-from src.config import CAT, NUM
-
-datos = D.preparar(D.cargar())                       # brotes confirmados con diagnóstico
-p = D.particionar(datos, fin_entrenamiento=2022, fin_validacion=2022)
-cod = D.Codificador().fit(p["tr"][CAT + NUM])
-M_tr, M_te = cod.transform(p["tr"][CAT + NUM]), cod.transform(p["te"][CAT + NUM])
-Mb, yb, w = B.balancear(M_tr, p["tr"].y.values, "Ponderación de clases", cod)
-rf = ML.ajustar(ML.crear_modelo("Random Forest", {"max_depth": None, "min_samples_leaf": 5}, cod), Mb, yb, w)
-prob = ML.probabilidad(rf, M_te)
-print(E.metricas(p["te"].y.values, prob, umbral=0.397))
-```
+- Versiones exactas en `requirements.txt` y `app/requirements.txt`. El modelo debe cargarse con **scikit-learn 1.6.1**, la versión con que se guardó.
+- Semilla fija (`SEMILLA = 42` en `src/config.py`); los experimentos de solidez usan 5 semillas.
+- Partición temporal: entrenamiento 2012–2020, validación 2021–2022 y prueba 2023–2025. Toda transformación (codificación, imputación, agrupación de categorías, tasa histórica regional) se ajusta solo con años anteriores.
+- Los modelos de ML se reproducen exactamente; las redes en GPU pueden variar en el tercer decimal.
 
 ## Fuente de los datos
 

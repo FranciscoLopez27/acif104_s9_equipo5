@@ -18,6 +18,15 @@ def cargar_modelo():
     return PR.cargar_artefacto()
 
 
+@st.cache_data(show_spinner=False)
+def cargar_datos(solo_confirmados=True):
+    """Base del DEIS preparada con las mismas reglas del entrenamiento (2011–2025).
+
+    solo_confirmados=False incluye todos los brotes con diagnóstico (se usa en el panel histórico)."""
+    from src import datos as D
+    return D.preparar(D.cargar(), solo_confirmados=solo_confirmados, desde=2011)
+
+
 @st.cache_resource
 def cargar_explicador():
     """Explicador SHAP con 100 brotes reales de fondo (modo «interventional»).
@@ -29,7 +38,9 @@ def cargar_explicador():
     from src import datos as D
     from src.config import CAT, NUM
     art = cargar_modelo()
-    entrenamiento = D.particionar(D.preparar(D.cargar()), fin_entrenamiento=2025, fin_validacion=2025)["tr"]
+    confirmados = cargar_datos()
+    confirmados = confirmados[confirmados["Año estadistico"] >= 2012]          # mismos años del entrenamiento
+    entrenamiento = D.particionar(confirmados, fin_entrenamiento=2025, fin_validacion=2025)["tr"]
     fondo = art["codificador"].transform(entrenamiento.sample(100, random_state=42)[CAT + NUM])
     return shap.TreeExplainer(art["modelo"], data=fondo, feature_perturbation="interventional")
 
@@ -51,7 +62,7 @@ def nombre_region(region):
     for prefijo in ("Del ", "De "):
         if region.startswith(prefijo):
             region = region[len(prefijo):]
-    palabras = region.replace("bíobío", "biobío").split()
+    palabras = region.replace("bíobío", "biobío").replace("o'higgins", "O'Higgins").split()
     return " ".join(p if (i > 0 and p in PALABRAS_MINUSCULA) else p[:1].upper() + p[1:]
                     for i, p in enumerate(palabras))
 
