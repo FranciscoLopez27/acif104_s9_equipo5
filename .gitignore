@@ -15,8 +15,10 @@ env/
 .ipynb_checkpoints/
 
 # Aplicación (Streamlit)
-.streamlit/secrets.toml       # dirección de la base PostgreSQL: es una clave, nunca se sube
-datos_app/                    # base SQLite local que se crea al ejecutar la aplicación en un computador
+# dirección de la base PostgreSQL: es una clave, nunca se sube
+.streamlit/secrets.toml
+# base SQLite local que se crea al ejecutar la aplicación en un computador
+datos_app/   
 
 # Sistema operativo y editores
 .DS_Store
