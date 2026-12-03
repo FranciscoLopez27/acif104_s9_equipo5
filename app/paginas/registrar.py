@@ -108,7 +108,7 @@ if "ultimo" in st.session_state:
         st.markdown(f":{'blue' if res['nivel_referencia'] == 'Alto' else 'orange' if res['nivel_referencia'] == 'Medio' else 'gray'}"
                     f"-badge[Nivel {res['nivel_referencia'].lower()}]")
         st.progress(min(res["prob_referencia"], 1.0))
-        st.caption(f"Como si la región tuviera la tasa histórica del percentil 75 nacional "
+        st.caption(f"Como si la región tuviera la tasa histórica del percentil 75 de las tasas regionales "
                    f"({porcentaje(art['referencia_tasa'])}).")
 
     dif = 100 * (res["prob_referencia"] - res["prob_real"])
