@@ -119,6 +119,13 @@ if "ultimo" in st.session_state:
     elif dif <= -10:
         st.info(f"**Lectura:** la región investiga sobre el nivel de referencia; sin esa capacidad, la "
                 f"probabilidad sería {abs(dif):.0f} puntos menor.")
+    elif dif >= 3:
+        st.info(f"**Lectura:** el resultado refleja sobre todo las características del brote, pero la capacidad "
+                f"de la región también influye: con el nivel de referencia la probabilidad sería {dif:.0f} puntos "
+                "mayor.")
+    elif dif <= -3:
+        st.info(f"**Lectura:** el resultado refleja sobre todo las características del brote; la capacidad de la "
+                f"región suma {abs(dif):.0f} puntos respecto del nivel de referencia.")
     else:
         st.info("**Lectura:** la probabilidad casi no depende de la capacidad de la región: refleja "
                 "principalmente las características del brote.")
