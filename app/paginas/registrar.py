@@ -108,7 +108,7 @@ if "ultimo" in st.session_state:
         st.markdown(f":{'blue' if res['nivel_referencia'] == 'Alto' else 'orange' if res['nivel_referencia'] == 'Medio' else 'gray'}"
                     f"-badge[Nivel {res['nivel_referencia'].lower()}]")
         st.progress(min(res["prob_referencia"], 1.0))
-        st.caption(f"Como si la región tuviera la tasa histórica del percentil 75 nacional "
+        st.caption(f"Como si la región tuviera la tasa histórica del percentil 75 de las tasas regionales "
                    f"({porcentaje(art['referencia_tasa'])}).")
 
     dif = 100 * (res["prob_referencia"] - res["prob_real"])
@@ -119,6 +119,13 @@ if "ultimo" in st.session_state:
     elif dif <= -10:
         st.info(f"**Lectura:** la región investiga sobre el nivel de referencia; sin esa capacidad, la "
                 f"probabilidad sería {abs(dif):.0f} puntos menor.")
+    elif dif >= 3:
+        st.info(f"**Lectura:** el resultado refleja sobre todo las características del brote, pero la capacidad "
+                f"de la región también influye: con el nivel de referencia la probabilidad sería {dif:.0f} puntos "
+                "mayor.")
+    elif dif <= -3:
+        st.info(f"**Lectura:** el resultado refleja sobre todo las características del brote; la capacidad de la "
+                f"región suma {abs(dif):.0f} puntos respecto del nivel de referencia.")
     else:
         st.info("**Lectura:** la probabilidad casi no depende de la capacidad de la región: refleja "
                 "principalmente las características del brote.")

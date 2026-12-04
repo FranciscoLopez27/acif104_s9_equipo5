@@ -104,6 +104,16 @@ Se abre en http://localhost:8501. Sin configuración adicional, los registros se
 - Partición temporal: entrenamiento 2012–2020, validación 2021–2022 y prueba 2023–2025. Toda transformación (codificación, imputación, agrupación de categorías, tasa histórica regional) se ajusta solo con años anteriores.
 - Los modelos de ML se reproducen exactamente; las redes en GPU pueden variar en el tercer decimal.
 
+## Equipo y distribución del trabajo
+
+| Integrante | Responsabilidades principales |
+|---|---|
+| **Sandro Pizarro** | Análisis exploratorio (notebook 01); partición temporal y técnicas de balanceo (`src/balanceo.py`); arquitecturas de aprendizaje profundo en PyTorch (`src/redes.py`); convergencia y refinamiento del MLP; SHAP, dos escenarios regionales, sesgo de selección y desempeño por región; panel histórico, monitoreo y página informativa de la aplicación; base PostgreSQL y publicación en Streamlit Community Cloud. |
+| **Francisco López** | Limpieza, variables derivadas y tasa histórica regional (`src/datos.py`); técnicas de aprendizaje automático y búsqueda de hiperparámetros; solidez con cinco semillas e intervalos de confianza; umbral con validación cruzada temporal y prueba 2023–2025; calibración de Platt y modelo de producción (notebook 04); formulario, resultado con SHAP y registro de la aplicación; script de reentrenamiento, README y versiones fijas. |
+| **Ambos** | Problemática, requisitos e informes de cada entrega. |
+
+El detalle de tareas, plazos y responsables está en el plan de trabajo del informe final. La mayor parte de los archivos se subió al repositorio desde la cuenta de Francisco (Google Colab y carga web), por lo que el historial de commits no refleja por sí solo la autoría de cada parte.
+
 ## Fuente de los datos
 
 Departamento de Estadísticas e Información de Salud. (2026). *Base de datos de brotes de enfermedades transmitidas por alimentos (ETA) 2011–2025, por comuna* [Conjunto de datos]. Ministerio de Salud de Chile. http://epi.minsal.cl/brotes-eta-basedatos/
