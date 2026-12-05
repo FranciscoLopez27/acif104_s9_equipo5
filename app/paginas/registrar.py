@@ -17,7 +17,7 @@ st.title("Registrar un brote notificado")
 st.caption("Ingrese solo la información disponible al momento de la notificación. "
            "No se solicitan datos personales ni cifras de afectados.")
 
-# ---------------------------------------------------------------- formulario (RF01)
+# ----- formulario (RF01) ----------------------
 # Las listas dependientes (comuna según región, alimento según grupo) se eligen fuera de st.form
 # para que se actualicen al instante.
 st.subheader("Fechas del brote")
@@ -49,7 +49,7 @@ sub = sub[sub.iloc[:, 2] == subagr]
 alimento = c2.selectbox("Alimento *", sorted(sub.iloc[:, 3].unique()))
 st.caption(f"Listas cerradas con las categorías de la base del DEIS. Si el alimento aún no se conoce, elija «{DESCONOCIDO}».")
 
-# ---------------------------------------------------------------- validación (RF02)
+# ------ validación (RF02) --------------------------
 errores, avisos = [], []
 retraso = (f_notif - f_ing).days if ingestion_conocida else None
 if retraso is not None:
@@ -69,7 +69,7 @@ if retraso is not None and not errores and retraso <= 60:
 
 calcular = st.button("Estimar probabilidad", type="primary", disabled=bool(errores))
 
-# ---------------------------------------------------------------- resultado (RF03, RF05)
+# ----- resultado (RF03, RF05) ---------------------------
 if calcular:
     entrada = {"fecha_notificacion": f_notif, "fecha_ingestion": f_ing if ingestion_conocida else None,
                "incubacion": int(incubacion) if incub_conocida else None,
@@ -80,7 +80,7 @@ if calcular:
     res = PR.predecir(fila, art)
     factores, base = PR.explicar(fila, art, cargar_explicador())
     ms = 1000 * (time.perf_counter() - t0)
-    ident = REG.guardar_prediccion(conectar_registro(), entrada, res, art["version"])          # registro para el monitoreo (RNF06)
+    ident = REG.guardar_prediccion(conectar_registro(), entrada, res, art["version"])          
     st.session_state["ultimo"] = {"entrada": entrada, "resultado": res, "factores": factores, "base": base,
                                   "ms": ms, "id": ident}
 
