@@ -46,7 +46,8 @@ def crear_motor(url=None):
     if not url:
         RUTA_SQLITE.parent.mkdir(parents=True, exist_ok=True)
         url = f"sqlite:///{RUTA_SQLITE}"
-    motor = create_engine(url, pool_pre_ping=True)   # pool_pre_ping: reconecta si la base se suspendió
+    # pool_pre_ping: reconecta si la base se suspendió
+    motor = create_engine(url, pool_pre_ping=True)   
     with motor.begin() as con:
         con.execute(text(ESQUEMA))
     return motor
@@ -68,7 +69,8 @@ def guardar_prediccion(motor, entrada, resultado, version):
     """Guarda una predicción y devuelve su identificador."""
     f_not = pd.Timestamp(entrada["fecha_notificacion"])
     datos = {k: (str(v) if v is not None else None) for k, v in entrada.items()}
-    with motor.begin() as con:                         # begin(): confirma al salir, o deshace si hay error
+    # begin(): confirma al salir, o deshace si hay error
+    with motor.begin() as con:                         
         ident = nuevo_id(con, f_not.year)
         con.execute(text(
             "INSERT INTO predicciones (id, fecha_registro, version_modelo, region, comuna, alimento, "
