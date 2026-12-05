@@ -8,7 +8,8 @@ from comun import RAIZ, cargar_modelo, conectar_registro, nombre_region, porcent
 from src import registro as REG
 
 art = cargar_modelo()
-META = 0.70                                                  # exhaustividad mínima exigida por RNF05
+ # exhaustividad mínima exigida por RNF05
+META = 0.70                                                 
 
 st.title("Resultado de la investigación y monitoreo")
 st.caption("Al cerrar la investigación se registra el diagnóstico obtenido. Con estos datos se mide el desempeño "
@@ -18,7 +19,7 @@ motor = conectar_registro()
 registros = REG.tabla(motor)
 pendientes = registros[registros.diagnostico.isna()]
 
-# ---------------------------------------------------------------- registrar el resultado real (RF08)
+# ------ registrar el resultado real (RF08) ----------------
 with st.container(border=True):
     st.subheader("Registrar el resultado real")
     if pendientes.empty:
@@ -39,7 +40,7 @@ with st.container(border=True):
                 st.success(f"Resultado de {ident} guardado.")
                 st.rerun()
 
-# ---------------------------------------------------------------- monitoreo con datos históricos (RNF05, RNF06)
+# ------- monitoreo con datos históricos (RNF05, RNF06) ---------------
 with st.container(border=True):
     st.subheader("Desempeño del modelo por año")
     st.caption(f"Validación cruzada temporal 2019–2025: cada año se predice con un modelo entrenado solo con los "
@@ -59,7 +60,7 @@ with st.container(border=True):
                    f"{ultimo['Recall']:.2f}. Se recomienda revisar la deriva por región y reentrenar con cada "
                    "nueva base anual del DEIS.")
 
-# ---------------------------------------------------------------- monitoreo con los brotes registrados en la app
+# ------- monitoreo con los brotes registrados en la app ----------------
 with st.container(border=True):
     st.subheader("Desempeño en los brotes registrados en la aplicación")
     m = REG.metricas(registros, art["umbral"])
@@ -84,14 +85,15 @@ with st.container(border=True):
                            "conclusion", "diagnostico", "agente"]].copy()
         vista["region"] = vista["region"].map(nombre_region)
         vista["prob_real"] = (100 * vista["prob_real"]).round(0).astype(int).astype(str) + "%"
-        vista = vista.astype(object).where(vista.notna(), "—")               # vacíos: "—" en vez de None
+        # vacíos: "—" en vez de None
+        vista = vista.astype(object).where(vista.notna(), "—")               
         st.dataframe(vista.rename(columns={"id": "Brote", "fecha_notificacion": "Notificación", "region": "Región",
                                            "comuna": "Comuna", "alimento": "Alimento", "prob_real": "Probabilidad",
                                            "nivel": "Nivel", "conclusion": "Conclusión",
                                            "diagnostico": "Diagnóstico", "agente": "Agente"}),
                      hide_index=True, width="stretch")
         st.download_button("Descargar registro (CSV)", registros.drop(columns="entrada").to_csv(index=False).encode("utf-8-sig"),
-                           file_name="registro_predicciones.csv", mime="text/csv")      # RF09
+                           file_name="registro_predicciones.csv", mime="text/csv")      
 
 if REG.tipo_base(motor) == "PostgreSQL":
     st.caption("Los registros se guardan en una base de datos PostgreSQL externa, separada de la aplicación: "
