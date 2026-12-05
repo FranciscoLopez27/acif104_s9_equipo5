@@ -3,17 +3,17 @@ import sys
 from pathlib import Path
 
 import streamlit as st
-
-RAIZ = Path(__file__).resolve().parents[1]          # carpeta raíz del repositorio
+# carpeta raíz del repositorio
+RAIZ = Path(__file__).resolve().parents[1]          
 if str(RAIZ) not in sys.path:
-    sys.path.insert(0, str(RAIZ))                   # para importar los módulos de src/
+    # para importar los módulos de src/
+    sys.path.insert(0, str(RAIZ))                   
 
-from src import produccion as PR                    # noqa: E402
+from src import produccion as PR                    
 
 PALABRAS_MINUSCULA = {"de", "del", "la", "las", "los", "y", "el", "en", "a"}
-
-
-@st.cache_resource                                  # se carga una sola vez por servidor
+# se carga una sola vez por servidor
+@st.cache_resource                                  
 def cargar_modelo():
     return PR.cargar_artefacto()
 
@@ -52,7 +52,8 @@ def conectar_registro():
     from src import registro as REG
     try:
         url = st.secrets.get("REGISTRO_DB_URL")
-    except Exception:                                # no hay archivo de secretos
+    # no hay archivo de secretos
+    except Exception:                                
         url = None
     return REG.crear_motor(url)
 
