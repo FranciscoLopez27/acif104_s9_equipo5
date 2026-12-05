@@ -7,7 +7,7 @@ from sklearn.metrics import (average_precision_score, roc_auc_score, f1_score, r
 from .config import SEMILLA
 
 
-# ---------------------------------------------------------------- umbral de decisión
+# --------- umbral de decisión ------------------
 def umbral_f1(y, p):
     """Umbral que maximiza el F1 (criterio usado en la fase 2)."""
     prec, rec, thr = precision_recall_curve(y, p)
@@ -23,7 +23,7 @@ def umbral_para_recall(y, p, recall_min=0.70):
     return float(thr[cumple].max()) if cumple.any() else float(thr.min())
 
 
-# ---------------------------------------------------------------- métricas
+# ------- métricas ---------------------
 def metricas(y, p, umbral):
     """Todas las métricas del informe a partir de probabilidades p y un umbral."""
     pred = (p >= umbral).astype(int)
@@ -33,7 +33,7 @@ def metricas(y, p, umbral):
             "Brier": brier_score_loss(y, p), "Umbral": umbral}
 
 
-# ---------------------------------------------------------------- incertidumbre
+# ------- incertidumbre -------------------------
 def bootstrap_ic(y, p, metrica=average_precision_score, n=1000, nivel=0.95, semilla=SEMILLA):
     """Intervalo de confianza por bootstrap (percentiles): se remuestrean los brotes con reemplazo."""
     rng = np.random.default_rng(semilla)
@@ -41,7 +41,8 @@ def bootstrap_ic(y, p, metrica=average_precision_score, n=1000, nivel=0.95, semi
     valores = []
     for _ in range(n):
         i = rng.integers(0, len(y), len(y))
-        if y[i].min() == y[i].max():                  # muestra sin positivos o sin negativos: se descarta
+        # muestra sin positivos o sin negativos: se descarta  
+        if y[i].min() == y[i].max():                  
             continue
         valores.append(metrica(y[i], p[i]))
     a = (1 - nivel) / 2
@@ -58,6 +59,7 @@ def bootstrap_diferencia(y, p1, p2, metrica=average_precision_score, n=1000, niv
         i = rng.integers(0, len(y), len(y))
         if y[i].min() == y[i].max():
             continue
-        difs.append(metrica(y[i], p1[i]) - metrica(y[i], p2[i]))   # misma muestra para ambos modelos
+        # misma muestra para ambos modelos  
+        difs.append(metrica(y[i], p1[i]) - metrica(y[i], p2[i]))   
     a = (1 - nivel) / 2
     return metrica(y, p1) - metrica(y, p2), float(np.quantile(difs, a)), float(np.quantile(difs, 1 - a))
