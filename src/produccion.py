@@ -121,7 +121,7 @@ def predecir(fila, artefacto):
           "nivel_real": nivel(p_real, artefacto), "nivel_referencia": nivel(p_ref, artefacto)}
 
 
-# ---------------------------------------------------------------- explicación (SHAP)
+# ------- explicación (SHAP) -----------------
 NOMBRES_VARIABLES = {
     "Región de consumo": "Región", "comuna de consumo": "Comuna",
     "Local de elaboración": "Lugar de elaboración", "Local consumo": "Lugar de consumo",
@@ -141,12 +141,13 @@ def explicar(fila, artefacto, explainer, n=5):
     cada contribución se reescala por el mismo factor para que todas sumen exactamente la diferencia entre la
     probabilidad calibrada del brote y la de un brote promedio (el valor base calibrado). Así se conserva el
     signo y el tamaño relativo de cada factor. Devuelve (DataFrame de factores, valor base calibrado)."""
-    import shap  # noqa: F401  (el explainer ya viene creado; se importa para dejar explícita la dependencia)
+    import shap 
 
     cod, modelo, cal = artefacto["codificador"], artefacto["modelo"], artefacto["calibrador"]
     M = cod.transform(fila)
     sv = explainer.shap_values(M, check_additivity=False)
-    sv = sv[1] if isinstance(sv, list) else (sv[:, :, 1] if np.ndim(sv) == 3 else sv)   # clase "específico"
+    # clase "específico"  
+    sv = sv[1] if isinstance(sv, list) else (sv[:, :, 1] if np.ndim(sv) == 3 else sv)   
     sv = np.asarray(sv)[0]
     base = explainer.expected_value
     base = float(base[1]) if np.ndim(base) else float(base)
