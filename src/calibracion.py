@@ -2,7 +2,8 @@
 import numpy as np
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
-EPS = 1e-4   # evita log(0) cuando el modelo entrega probabilidades exactas de 0 o 1
+# evita log(0) cuando el modelo entrega probabilidades exactas de 0 o 1
+EPS = 1e-4   
 
 def _logit(p):
     """Transforma probabilidades a la escala logit, log(p/(1-p))"""
