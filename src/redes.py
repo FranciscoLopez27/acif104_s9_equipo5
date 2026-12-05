@@ -32,7 +32,8 @@ class PreparadorRed:
         return self
 
     def tensores(self, M):
-        cat = torch.tensor(M[:, self.cod.idx_cat] + 1, dtype=torch.long)   # -1 (desconocida) pasa a 0
+        # -1 (desconocida) pasa a 0
+        cat = torch.tensor(M[:, self.cod.idx_cat] + 1, dtype=torch.long)   
         num = torch.tensor(self.escalador.transform(M[:, self.cod.idx_num]), dtype=torch.float32)
         return cat, num
 
@@ -94,9 +95,7 @@ class TransformerTabular(nn.Module):
         h = self.encoder(torch.cat([cls, tok_cat, tok_num], dim=1))
         return self.salida(h[:, 0]).squeeze(1)
 
-
 ARQUITECTURAS = {"MLP": MLP, "MLP con embeddings": MLPEmbeddings, "Transformer tabular": TransformerTabular}
-
 
 def perdida_bce(y, p, pos_weight=1.0):
     """Entropía cruzada binaria (con el mismo peso de positivos que en entrenamiento)."""
@@ -113,7 +112,6 @@ def predecir(modelo, cat, num, lote=4096):
             logit = modelo(cat[i:i + lote].to(DISPOSITIVO), num[i:i + lote].to(DISPOSITIVO))
             salidas.append(torch.sigmoid(logit).cpu())
     return torch.cat(salidas).numpy()
-
 
 def entrenar_red(nombre, preparador, M, y, M_va=None, y_va=None, ponderar=False, arq=None,
                  epocas=60, paciencia=8, lote=256, lr=1e-3, weight_decay=1e-4, semilla=SEMILLA):
@@ -140,7 +138,8 @@ def entrenar_red(nombre, preparador, M, y, M_va=None, y_va=None, ponderar=False,
 
     hist = {"perdida_tr": [], "perdida_va": [], "auc_pr_va": []}
     mejor_ap, mejor_ep, mejor_estado, sin_mejora = -1.0, epocas, None, 0
-    gen = torch.Generator().manual_seed(semilla)                   # orden de los lotes reproducible
+    # orden de los lotes reproducible
+    gen = torch.Generator().manual_seed(semilla)                   
 
     for ep in range(epocas):
         modelo.train()
@@ -157,7 +156,8 @@ def entrenar_red(nombre, preparador, M, y, M_va=None, y_va=None, ponderar=False,
         if not validar:
             continue
         p_va = predecir(modelo, cat_va, num_va)
-        hist["perdida_va"].append(perdida_bce(y_va, p_va, float(pw)))   # misma pérdida que en entrenamiento
+        # misma pérdida que en entrenamiento
+        hist["perdida_va"].append(perdida_bce(y_va, p_va, float(pw)))   
         ap = average_precision_score(y_va, p_va)
         hist["auc_pr_va"].append(ap)
         if ap > mejor_ap + 1e-4:
