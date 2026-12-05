@@ -5,7 +5,8 @@ from sklearn.preprocessing import OrdinalEncoder
 
 from .config import RUTA_DATOS, CAT, NUM
 
-TEXTO_CAT = CAT  # variables categóricas que se limpian
+# variables categóricas que se limpian
+TEXTO_CAT = CAT  
 
 
 def cargar(ruta=RUTA_DATOS):
@@ -45,7 +46,8 @@ def preparar(df, solo_confirmados=True, desde=2012):
         x[c] = s.where(~s.isin(["Sin definir", "Sin identificar"])).fillna("Desconocido").astype(object)
 
     x["tasa_hist_region"] = tasa_regional_historica(x)
-    return x[x["Año estadistico"] >= desde].copy()          # 2011 solo sirve como historia
+    # 2011 solo sirve como historia
+    return x[x["Año estadistico"] >= desde].copy()          
 
 
 def tasa_regional_historica(x, m=50):
