@@ -3,18 +3,21 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-# ---------------------------------------------------------------- rutas
-RAIZ = Path(__file__).resolve().parents[1]                      # carpeta raíz del repositorio
+# --------- rutas --------------
+# carpeta raíz del repositorio
+RAIZ = Path(__file__).resolve().parents[1]                      
 RUTA_DATOS = RAIZ / "data" / "BD_Brotes_ETA_2011_2025_comuna.xlsx"
-DIR_FIG = RAIZ / "results" / "figuras"                          # figuras para el informe
-DIR_TAB = RAIZ / "results" / "tablas"                           # tablas en CSV para el informe
+# figuras para el informe
+DIR_FIG = RAIZ / "results" / "figuras"                          
+ # tablas en CSV para el informe
+DIR_TAB = RAIZ / "results" / "tablas"                          
 DIR_FIG.mkdir(parents=True, exist_ok=True)
 DIR_TAB.mkdir(parents=True, exist_ok=True)
 
-# ---------------------------------------------------------------- reproducibilidad
+# --------- reproducibilidad ------------
 SEMILLA = 42
 
-# ---------------------------------------------------------------- clasificación de las 41 variables
+# --------- clasificación de las 41 variables --------------------
 GRUPOS = {
     "Conocidas al notificar (predictores)": [
         "Año estadistico", "Semana estadistica", "Fecha de notificación", "Fecha de Ingestión",
@@ -34,17 +37,18 @@ GRUPOS = {
     "Identificador": ["N° Brote ETA"],
 }
 
-# ---------------------------------------------------------------- predictores del modelo
+# ------- predictores del modelo -----------------
 CAT = ["Región de consumo", "comuna de consumo", "Local de elaboración", "Local consumo",
        "Grupo Alimento Sospechoso", "Alimento Sospechoso", "Sub agrupación alimento sospechoso",
        "Grandes grupos alimentos sospechoso"]                    # 8 categóricas
 NUM = ["Año estadistico", "incubacion", "retraso_notif", "mes", "Semana estadistica",
        "temporada_estival", "tasa_hist_region"]                  # 7 numéricas
-NUM_ENTERAS = ["Año estadistico", "mes", "Semana estadistica", "temporada_estival"]   # se redondean tras SMOTE-NC
+# se redondean tras SMOTE-NC
+NUM_ENTERAS = ["Año estadistico", "mes", "Semana estadistica", "temporada_estival"]   
 
 BALANCEOS = ["Sin balanceo", "Ponderación de clases", "SMOTE-NC", "Submuestreo"]
 
-# ---------------------------------------------------------------- estilo de gráficos
+# --------- estilo de gráficos -------------------
 AZUL, NARANJO, GRIS, VERDE = "#2a6f97", "#e07a1f", "#8d99ae", "#6a994e"
 plt.rcParams.update({"figure.dpi": 110, "font.size": 10,
                      "axes.spines.top": False, "axes.spines.right": False})
