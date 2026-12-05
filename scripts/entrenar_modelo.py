@@ -21,12 +21,14 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
-
-from src import datos as D, evaluacion as E, produccion as PR       # noqa: E402
-from src.calibracion import Calibrador, error_calibracion           # noqa: E402
-
-META_RECALL = 0.70        # exhaustividad mínima (RNF05)
-CORTE_MEDIO = 0.10        # límite entre los niveles bajo y medio
+# noqa: E402
+from src import datos as D, evaluacion as E, produccion as PR       
+# noqa: E402
+from src.calibracion import Calibrador, error_calibracion           
+# exhaustividad mínima (RNF05)
+META_RECALL = 0.70        
+# límite entre los niveles bajo y medio
+CORTE_MEDIO = 0.10        
 
 
 def main():
@@ -37,7 +39,8 @@ def main():
     args = parser.parse_args()
 
     t0 = time.time()
-    datos = D.preparar(D.cargar())                                   # confirmados con diagnóstico, 2012 en adelante
+    # confirmados con diagnóstico, 2012 en adelante  
+    datos = D.preparar(D.cargar())                                   
     ultimo = int(datos["Año estadistico"].max())
     print(f"Datos: {len(datos)} brotes, {int(datos['Año estadistico'].min())}–{ultimo}")
 
@@ -62,7 +65,7 @@ def main():
     modelo, codificador = PR.entrenar_rf(part)
 
     # 4. Artefacto
-    datos_hist = D.preparar(D.cargar(), desde=2011)                  # 2011 solo como historia de las tasas
+    datos_hist = D.preparar(D.cargar(), desde=2011)                  
     artefacto = {
         "version": args.version,
         "fecha_entrenamiento": pd.Timestamp.today().strftime("%Y-%m-%d"),
