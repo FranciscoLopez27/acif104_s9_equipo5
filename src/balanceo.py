@@ -22,7 +22,8 @@ def balancear(M, y, metodo, codificador, semilla=SEMILLA):
     if metodo == "SMOTE-NC":
         sm = SMOTENC(categorical_features=codificador.idx_cat, random_state=semilla, k_neighbors=5)
         Mb, yb = sm.fit_resample(M, y)
-        for col in NUM_ENTERAS:                       # variables enteras: se redondean los valores sintéticos
+        # variables enteras: se redondean los valores sintéticos
+        for col in NUM_ENTERAS:                       
             j = codificador.columna(col)
             Mb[:, j] = np.round(Mb[:, j])
         return Mb, yb, None
