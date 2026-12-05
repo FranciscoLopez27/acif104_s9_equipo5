@@ -11,7 +11,8 @@ st.set_page_config(page_title="Priorización ETA", page_icon="🧪", layout="wid
 
 art = cargar_modelo()
 with st.spinner("Preparando el modelo y su explicador (solo la primera vez)…"):
-    cargar_explicador()          # se prepara al abrir la aplicación, no en la primera consulta (RNF03)
+    # se prepara al abrir la aplicación, no en la primera consulta (RNF03)
+    cargar_explicador()          
 
 paginas = [
     st.Page("paginas/registrar.py", title="Registrar brote", icon="📝", default=True),
