@@ -4,13 +4,14 @@ import streamlit as st
 from comun import cargar_datos, cargar_modelo, nombre_region, porcentaje
 
 art = cargar_modelo()
-datos = cargar_datos(solo_confirmados=False)                 # todos los brotes con diagnóstico registrado
+# todos los brotes con diagnóstico registrado
+datos = cargar_datos(solo_confirmados=False)                 
 datos = datos.assign(Región=datos["Región de consumo"].map(nombre_region))
 
 st.title("Panel histórico de brotes")
 st.caption("Base de brotes de ETA del DEIS con diagnóstico registrado. Datos reales, sin información personal.")
 
-# ---------------------------------------------------------------- filtros
+# ------ filtros ------------
 c1, c2 = st.columns([2, 3])
 regiones = ["Todas las regiones"] + sorted(datos["Región"].unique())
 region = c1.selectbox("Región", regiones)
@@ -21,7 +22,7 @@ sel = datos[datos["Año estadistico"].between(desde, hasta)]
 if region != "Todas las regiones":
     sel = sel[sel["Región"] == region]
 
-# ---------------------------------------------------------------- indicadores
+# -------- indicadores ----------
 c1, c2, c3 = st.columns(3)
 c1.metric("Brotes con diagnóstico", f"{len(sel):,}".replace(",", "."))
 c2.metric("Con diagnóstico específico", porcentaje(sel.y.mean()) if len(sel) else "—")
@@ -32,7 +33,7 @@ c3.metric(f"Último año ({int(ultimo['Año estadistico'].max())})" if len(ultim
 if len(ultimo):
     c3.caption(f"{porcentaje(ultimo.y.mean())} con diagnóstico específico")
 
-# ---------------------------------------------------------------- por año
+# ----- por año -----------
 por_anio = (sel.groupby("Año estadistico").agg(Brotes=("y", "size"), especifico=("y", "mean"))
             .rename(columns={"especifico": "% específico"}))
 por_anio["% específico"] = (100 * por_anio["% específico"]).round(1)
@@ -48,7 +49,7 @@ with c2.container(border=True):
     st.caption(f"Promedio del período: {porcentaje(sel.y.mean()) if len(sel) else '—'}. "
                "El volumen de brotes casi se duplica desde 2023.")
 
-# ---------------------------------------------------------------- por región
+# ------ por región -------------
 with st.container(border=True):
     st.subheader("Diferencias regionales")
     base = datos[datos["Año estadistico"].between(desde, hasta)]
@@ -64,7 +65,7 @@ with st.container(border=True):
                "cada una. Por eso la tasa histórica regional es la variable más influyente del modelo y la "
                "aplicación muestra también la probabilidad con un nivel de investigación de referencia.")
 
-# ---------------------------------------------------------------- por mes y alimento
+# ----- por mes y alimento ---------------
 c1, c2 = st.columns(2)
 with c1.container(border=True):
     st.subheader("Estacionalidad")
