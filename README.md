@@ -10,7 +10,7 @@ Sistema que estima, **al momento de la notificación**, la probabilidad de que u
 
 ## Resultados principales
 
-**Modelo de evaluación** (entrenado con 2012–2022, evaluado una sola vez con brotes no vistos de 2023–2025; 4.493 brotes, 17,7% con diagnóstico específico):
+**Modelo de evaluación** (entrenado con 2012–2022, evaluado con brotes no vistos de 2023–2025; 4.493 brotes, 17,7% con diagnóstico específico):
 
 | Modelo | AUC-PR (IC 95%) | Exhaustividad | Precisión |
 |---|---|---|---|
@@ -81,7 +81,7 @@ pip install -r app/requirements.txt      # aplicación
 
 Se ejecutan **en orden** (01 → 05); cada uno guarda sus figuras y tablas en `results/`.
 
-- **Google Colab (recomendado):** Archivo → Abrir cuaderno → GitHub → `FranciscoLopez27/acif104_s9_equipo5`. Usar **GPU T4** para los notebooks 02 y 03. La primera celda clona el repositorio e instala lo que falta.
+- **Google Colab (recomendado):** Archivo → Abrir cuaderno → GitHub → `FranciscoLopez27/acif104_s9_equipo5`. Usar **GPU T4** para el notebook 02; los notebooks 03 y 05 también corren en CPU. La primera celda clona el repositorio e instala lo que falta.
 - **Local (VS Code o Jupyter):** abrir los notebooks con el kernel del entorno `.venv`. La primera celda detecta el entorno local.
 
 | Notebook | Tiempo aproximado |
@@ -99,7 +99,7 @@ python scripts/evaluar_prueba.py              # técnicas de ML, cerca de 1 minu
 python scripts/evaluar_prueba.py --con-redes  # agrega el MLP refinado y el Transformer ajustado (cerca de 40 minutos en CPU)
 ```
 
-Recalcula los umbrales, reentrena con 2012–2022, evalúa 2023–2025 (total, por año y por región) y compara cada cifra con las tablas de `results/tablas`. Termina con «la evaluación se reproduce» o indica qué tabla no coincide.
+Recalcula los umbrales, reentrena con 2012–2022, evalúa 2023–2025 (total, por año y por región) y compara cada cifra con las tablas de `results/tablas`. Termina con «la evaluación se reproduce» o indica qué tabla no coincide. La salida de una ejecución en un segundo equipo, con otro tipo de procesador, está en `results/verificacion_reproducibilidad.txt`.
 
 ### 3. Reentrenar el modelo de producción (despliegue)
 
@@ -138,8 +138,8 @@ Se abre en http://localhost:8501. Sin configuración adicional, los registros se
 
 | Integrante | Responsabilidades principales |
 |---|---|
-| **Sandro Pizarro** | Análisis exploratorio (notebook 01); partición temporal y técnicas de balanceo (`src/balanceo.py`); arquitecturas de aprendizaje profundo en PyTorch (`src/redes.py`); convergencia y refinamiento del MLP; búsqueda equivalente de las otras dos redes (notebook 05); umbral con margen y modelo v1.1; prueba de carga y script de evaluación en prueba; SHAP, dos escenarios regionales, sesgo de selección y desempeño por región; panel histórico, monitoreo y página informativa de la aplicación; base PostgreSQL y publicación en Streamlit Community Cloud. |
-| **Francisco López** | Limpieza, variables derivadas y tasa histórica regional (`src/datos.py`); técnicas de aprendizaje automático y búsqueda de hiperparámetros; solidez con cinco semillas e intervalos de confianza; umbral con validación cruzada temporal y prueba 2023–2025; calibración de Platt y modelo de producción (notebook 04); formulario, resultado con SHAP y registro de la aplicación; script de reentrenamiento, README y versiones fijas; verificación de la reproducibilidad en otro equipo; publicación del modelo v1.1 y prueba de la aplicación publicada; revisión de bibliografía y formato. |
+| **Sandro Pizarro** | Análisis exploratorio (notebook 01); partición temporal y técnicas de balanceo (`src/balanceo.py`); arquitecturas de aprendizaje profundo en PyTorch (`src/redes.py`); convergencia y refinamiento del MLP; búsqueda equivalente de las otras dos redes (notebook 05); umbral con margen y modelo v1.1; prueba de carga y script de evaluación en prueba; verificación de la reproducibilidad en otro equipo; revisión de bibliografía, formato y README; SHAP, dos escenarios regionales, sesgo de selección y desempeño por región; panel histórico, monitoreo y página informativa de la aplicación; base PostgreSQL y publicación en Streamlit Community Cloud. |
+| **Francisco López** | Limpieza, variables derivadas y tasa histórica regional (`src/datos.py`); técnicas de aprendizaje automático y búsqueda de hiperparámetros; solidez con cinco semillas e intervalos de confianza; umbral con validación cruzada temporal y prueba 2023–2025; calibración de Platt y modelo de producción (notebook 04); formulario, resultado con SHAP y registro de la aplicación; script de reentrenamiento, README y versiones fijas; publicación del modelo v1.1 y prueba de la aplicación publicada. |
 | **Ambos** | Problemática, requisitos e informes de cada entrega. |
 
 El detalle de tareas, plazos y responsables está en el plan de trabajo del informe final. La mayor parte de los archivos se subió al repositorio desde la cuenta de Francisco (Google Colab y carga web), por lo que el historial de commits no refleja por sí solo la autoría de cada parte.
