@@ -1,0 +1,21 @@
+,,,AUC-PR medio
+MLP con embeddings,emb_max,8,0.5873455747456654
+MLP con embeddings,emb_max,16,0.5775153292542222
+MLP con embeddings,emb_max,24,0.5702480206142573
+MLP con embeddings,emb_max,32,0.5620806034265714
+MLP con embeddings,capas,"(128, 64)",0.5755961821976274
+MLP con embeddings,capas,"(128, 64, 32)",0.5729985818227307
+MLP con embeddings,dropout,0.3,0.5813961586541622
+MLP con embeddings,dropout,0.5,0.567198605366196
+MLP con embeddings,lr,0.0003,0.5594629032895858
+MLP con embeddings,lr,0.001,0.5891318607307724
+Transformer tabular,d,16,0.5098845766252187
+Transformer tabular,d,32,0.5355657389348132
+Transformer tabular,d,48,0.5657078080216638
+Transformer tabular,d,64,0.593698910607781
+Transformer tabular,capas,2,0.5455732689768826
+Transformer tabular,capas,3,0.5568552481178557
+Transformer tabular,dropout,0.2,0.5757029750831643
+Transformer tabular,dropout,0.4,0.5267255420115741
+Transformer tabular,lr,0.0003,0.5404586270977842
+Transformer tabular,lr,0.001,0.5619698899969541
