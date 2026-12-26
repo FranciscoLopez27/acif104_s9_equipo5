@@ -1,0 +1,52 @@
+Verificación de la evaluación en prueba en un segundo equipo
+Fecha: 25-12-2026
+Comando: python scripts/evaluar_prueba.py
+Equipo: Mac de Sandro Pizarro, Linux virtualizado, procesador ARM (aarch64), Python 3.13.18, scikit-learn 1.6.1
+Las tablas publicadas se generaron en otro equipo, con procesador x86-64.
+
+Prueba 2023–2025: 4493 brotes, 797 con diagnóstico específico (línea base del AUC-PR: 0.177)
+
+          Candidato  AUC-PR  IC inf  IC sup  AUC-ROC  Umbral  Recall  Precisión    F1  Brier
+      Random Forest   0.499   0.467   0.537    0.835   0.397   0.715      0.429 0.536  0.129
+  Gradient boosting   0.490   0.457   0.529    0.820   0.183   0.716      0.386 0.501  0.118
+Regresión logística   0.422   0.394   0.459    0.814   0.463   0.802      0.356 0.493  0.182 
+
+Random Forest en prueba según la meta del umbral:
+ Meta del umbral  Umbral  Umbral calibrado  Recall  Precisión    F1  % marcados
+            0.70   0.397             0.239   0.715      0.429 0.536      29.557
+            0.75   0.370             0.215   0.768      0.405 0.530      33.630
+
+Exhaustividad por año estadistico (cumplen: {0.7: 2, 0.75: 2})
+Meta del umbral   0.70   0.75
+Año estadistico              
+2023             0.730  0.745
+2024             0.834  0.861
+2025             0.592  0.693
+
+Exhaustividad por región de consumo (cumplen: {0.7: 8, 0.75: 10})
+Meta del umbral                           0.70   0.75
+Región de consumo                                    
+De aisén del gral. c. ibáñez del campo   0.667  0.667
+De antofagasta                           0.077  0.077
+De arica y parinacota                    0.672  0.707
+De atacama                               1.000  1.000
+De coquimbo                              0.727  0.838
+De la araucanía                          0.857  0.929
+De los lagos                             0.652  0.783
+De los ríos                              0.200  0.300
+De magallanes y de la antártica chilena  0.917  0.917
+De tarapacá                              0.737  0.737
+De valparaíso                            0.894  0.906
+De ñuble                                 0.000  0.000
+Del bíobío                               0.618  0.636
+Del libertador b. o'higgins              0.905  0.905
+Del maule                                0.357  0.357
+Metropolitana de santiago                0.714  0.755
+
+Calibración de Platt en prueba: Brier 0.129 → 0.114 | ECE 0.118 → 0.033
+
+Comparación con las tablas publicadas:
+  03_prueba_final.csv: diferencia máxima 1.6e-15 → coincide
+  03_prueba_por_anio.csv: diferencia máxima 5.6e-17 → coincide
+  03_prueba_por_region.csv: diferencia máxima 7.1e-15 → coincide
+Resultado: la evaluación se reproduce
