@@ -41,6 +41,7 @@ def error_calibracion(y, p, n_tramos=10):
     n_tramos de igual tamaño y se promedia |probabilidad media − proporción real| ponderado por tramo.
     0 = calibración perfecta."""
     y, p = np.asarray(y), np.asarray(p, dtype=float)
-    orden = np.argsort(p)
+    # orden estable: con la isotónica hay muchos empates y un orden inestable cambia el ECE entre equipos
+    orden = np.argsort(p, kind="stable")
     tramos = np.array_split(orden, n_tramos)
     return float(sum(len(t)*abs(p[t].mean()-y[t].mean()) for t in tramos)/len(y))
