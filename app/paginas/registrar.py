@@ -169,8 +169,8 @@ if "ultimo" in st.session_state:
         st.markdown(f"- :blue-badge[Alto] ≥ {porcentaje(art['niveles']['alto'])}\n"
                     f"- :orange-badge[Medio] {porcentaje(art['niveles']['medio'])} a {porcentaje(art['niveles']['alto'])}\n"
                     f"- :gray-badge[Bajo] < {porcentaje(art['niveles']['medio'])}")
-        st.caption("El nivel alto corresponde al umbral que detecta al menos el 70% de los brotes con "
-                   "diagnóstico específico (RNF05), elegido con validación cruzada temporal.")
+        st.caption("El nivel alto usa un umbral con margen: apunta a detectar el 75% de los brotes con "
+                   "diagnóstico específico, para no bajar del 70% exigido (RNF05) en los años más difíciles.")
 
     st.caption(f"Probabilidad calibrada para un brote que se confirme como ETA. Es un apoyo a la priorización "
                f"y no reemplaza el criterio del profesional a cargo. Calculada en {u['ms']:.0f} ms con el modelo "

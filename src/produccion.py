@@ -11,7 +11,8 @@ from .config import (CAT, NUM, RAIZ, SEMILLA)
 
 # elegidos en el notebook 02
 PARAMS_RF = {"max_depth":None, "min_samples_leaf":5}
-RUTA_MODELO = RAIZ/"modelos"/"modelo_v1.joblib"
+# v1.1: umbral con margen (la v1.0 se conserva en modelo_v1.joblib)
+RUTA_MODELO = RAIZ/"modelos"/"modelo_v1_1.joblib"
 
 
 # ------entrenamiento------

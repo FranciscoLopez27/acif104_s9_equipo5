@@ -1,6 +1,6 @@
 # Frontend: aplicación en Streamlit
 
-Interfaz para los profesionales de las SEREMI de Salud. Usa los módulos del backend (`src/`) y el modelo de `modelos/modelo_v1.joblib`.
+Interfaz para los profesionales de las SEREMI de Salud. Usa los módulos del backend (`src/`) y el modelo de `modelos/modelo_v1_1.joblib`.
 
 ## Pantallas
 
