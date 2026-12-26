@@ -8,8 +8,9 @@ Código reutilizable por los notebooks, el script de entrenamiento y la aplicaci
 | `datos.py` | Carga, limpieza, construcción de variables, tasa histórica regional, partición temporal y codificación | Notebooks, script, aplicación |
 | `balanceo.py` | Sin balanceo, ponderación de clases, SMOTE-NC y submuestreo | Notebooks 02–04, script |
 | `modelos_ml.py` | Regresión logística, Random Forest y gradient boosting | Notebooks 02–04, script |
-| `redes.py` | MLP, MLP con *embeddings* y Transformer tabular (PyTorch), con parada temprana | Notebooks 02 y 03 |
-| `evaluacion.py` | Métricas, umbral para una exhaustividad ≥ 0,70 e intervalos de confianza por *bootstrap* | Notebooks, script |
+| `redes.py` | MLP, MLP con *embeddings* y Transformer tabular (PyTorch), con parada temprana | Notebooks 02, 03 y 05 |
+| `busqueda.py` | Búsqueda de hiperparámetros del MLP con *embeddings* y del Transformer tabular, con el mismo presupuesto del MLP | Notebook 05 |
+| `evaluacion.py` | Métricas, umbral para una exhaustividad objetivo e intervalos de confianza por *bootstrap* | Notebooks, script |
 | `calibracion.py` | Calibración de Platt e isotónica y error de calibración (ECE) | Notebook 04, script |
 | `produccion.py` | Entrenamiento del modelo de producción, artefacto, preparación de un brote nuevo, predicción con dos escenarios y explicación SHAP en escala calibrada | Notebook 04, script, aplicación |
 | `registro.py` | Registro de predicciones y resultados reales en PostgreSQL o SQLite, y métricas de monitoreo | Aplicación |
