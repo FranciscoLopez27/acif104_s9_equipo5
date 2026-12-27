@@ -9,14 +9,21 @@ La base de datos se elige con una dirección de conexión (URL de SQLAlchemy):
 - En un computador sin configuración: un archivo SQLite local (datos_app/registro.db).
 El código SQL es estándar, así que funciona igual con ambas."""
 import json
+import threading
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
 from sqlalchemy import create_engine, text
+from sqlalchemy.exc import IntegrityError
 
 from .config import RAIZ
+
+# Varios usuarios pueden registrar al mismo tiempo: dentro del servidor se numera de a uno, y si otra copia de
+# la aplicación tomó el mismo número, la clave primaria lo rechaza y se reintenta con el siguiente.
+_TURNO = threading.Lock()
+MAX_INTENTOS = 10
 
 RUTA_SQLITE = RAIZ / "datos_app" / "registro.db"
 
@@ -66,7 +73,17 @@ def nuevo_id(con, anio):
 
 
 def guardar_prediccion(motor, entrada, resultado, version):
-    """Guarda una predicción y devuelve su identificador."""
+    """Guarda una predicción y devuelve su identificador, sin repetirlo aunque haya registros simultáneos."""
+    with _TURNO:
+        for intento in range(MAX_INTENTOS):
+            try:
+                return _insertar(motor, entrada, resultado, version)
+            except IntegrityError:
+                if intento == MAX_INTENTOS - 1:
+                    raise
+
+
+def _insertar(motor, entrada, resultado, version):
     f_not = pd.Timestamp(entrada["fecha_notificacion"])
     datos = {k: (str(v) if v is not None else None) for k, v in entrada.items()}
     # begin(): confirma al salir, o deshace si hay error

@@ -2,8 +2,8 @@
 import time
 from datetime import date, timedelta
 
-import matplotlib.pyplot as plt
 import streamlit as st
+from matplotlib.figure import Figure
 
 from comun import PR, cargar_explicador, cargar_modelo, conectar_registro, nombre_region, porcentaje
 from src import registro as REG
@@ -147,7 +147,9 @@ if "ultimo" in st.session_state:
             texto = f"{f['variable']}: {v}"
             etiquetas.append(texto if len(texto) <= 48 else texto[:46] + "…")
         puntos = 100 * factores["contribucion"].values
-        fig, ax = plt.subplots(figsize=(7, 0.55 * len(puntos) + 0.6))
+        # Figure en vez de pyplot: pyplot comparte estado global y no es seguro con varios usuarios a la vez
+        fig = Figure(figsize=(7, 0.55 * len(puntos) + 0.6))
+        ax = fig.subplots()
         ax.barh(range(len(puntos))[::-1], puntos, color=["#2a6f97" if p > 0 else "#e07a1f" for p in puntos])
         ax.set_yticks(range(len(puntos))[::-1], etiquetas)
         ax.axvline(0, color="black", lw=0.8)
@@ -159,7 +161,6 @@ if "ultimo" in st.session_state:
         ax.set_xlim(-lim, lim)
         fig.tight_layout()
         st.pyplot(fig)
-        plt.close(fig)
         st.caption(f"En azul, los factores que aumentan la probabilidad; en naranjo, los que la disminuyen. "
                    f"Parten de la probabilidad promedio de un brote ({porcentaje(base)}). "
                    "Contribuciones calculadas con SHAP (TreeExplainer) y expresadas en la escala calibrada. "
@@ -169,8 +170,8 @@ if "ultimo" in st.session_state:
         st.markdown(f"- :blue-badge[Alto] ≥ {porcentaje(art['niveles']['alto'])}\n"
                     f"- :orange-badge[Medio] {porcentaje(art['niveles']['medio'])} a {porcentaje(art['niveles']['alto'])}\n"
                     f"- :gray-badge[Bajo] < {porcentaje(art['niveles']['medio'])}")
-        st.caption("El nivel alto corresponde al umbral que detecta al menos el 70% de los brotes con "
-                   "diagnóstico específico (RNF05), elegido con validación cruzada temporal.")
+        st.caption("El nivel alto usa un umbral con margen: apunta a detectar el 75% de los brotes con "
+                   "diagnóstico específico, para no bajar del 70% exigido (RNF05) en los años más difíciles.")
 
     st.caption(f"Probabilidad calibrada para un brote que se confirme como ETA. Es un apoyo a la priorización "
                f"y no reemplaza el criterio del profesional a cargo. Calculada en {u['ms']:.0f} ms con el modelo "

@@ -6,10 +6,12 @@ import streamlit as st
 
 from comun import RAIZ, cargar_modelo, conectar_registro, nombre_region, porcentaje
 from src import registro as REG
+from src.config import META_RECALL as META                  # exhaustividad mínima exigida por RNF05
 
 art = cargar_modelo()
- # exhaustividad mínima exigida por RNF05
-META = 0.70                                                 
+
+# con menos brotes específicos la exhaustividad regional es muy inestable
+MIN_ESPECIFICOS = 30
 
 st.title("Resultado de la investigación y monitoreo")
 st.caption("Al cerrar la investigación se registra el diagnóstico obtenido. Con estos datos se mide el desempeño "
@@ -45,8 +47,8 @@ with st.container(border=True):
     st.subheader("Desempeño del modelo por año")
     st.caption(f"Validación cruzada temporal 2019–2025: cada año se predice con un modelo entrenado solo con los "
                f"años anteriores, con la misma calibración y umbral del modelo v{art['version']}. "
-               f"Meta de exhaustividad (RNF05): ≥ {META:.2f}.")
-    por_anio = pd.read_csv(RAIZ / "results" / "tablas" / "04_vc_por_anio.csv", index_col=0)
+               f"Meta de exhaustividad (RNF05): ≥ {META:.2f}; el umbral apunta a {art['meta_umbral']:.2f} para tener margen.")
+    por_anio = pd.read_csv(RAIZ / "results" / "tablas" / "05_vc_por_anio_margen.csv", index_col=0)
     por_anio["Estado"] = ["Cumple" if r >= META else "Bajo la meta" for r in por_anio["Recall"]]
     st.dataframe(por_anio.rename(columns={"Recall": "Exhaustividad"})
                  .style.format({"AUC-PR": "{:.3f}", "Exhaustividad": "{:.3f}", "Precisión": "{:.3f}"})
@@ -55,10 +57,23 @@ with st.container(border=True):
     bajo = por_anio[por_anio["Estado"] == "Bajo la meta"]
     if not bajo.empty:
         ultimo = por_anio.iloc[-1]
-        st.warning(f"⚠ Alerta: {len(bajo)} de {len(por_anio)} años quedan bajo la meta de exhaustividad "
+        st.warning(f"⚠ Alerta: {len(bajo)} de {len(por_anio)} {'años queda' if len(bajo) == 1 else 'años quedan'} bajo la meta de exhaustividad "
                    f"({', '.join(str(a) for a in bajo['Año'])}). En {int(ultimo['Año'])} la exhaustividad fue "
                    f"{ultimo['Recall']:.2f}. Se recomienda revisar la deriva por región y reentrenar con cada "
                    "nueva base anual del DEIS.")
+
+    st.markdown("**Desempeño por región**")
+    st.caption("Mismas predicciones 2019–2025. La métrica es inestable con pocos brotes específicos: la alerta se "
+               f"muestra solo en regiones con {MIN_ESPECIFICOS} o más.")
+    por_region = pd.read_csv(RAIZ / "results" / "tablas" / "05_vc_por_region_margen.csv", index_col=0)
+    por_region["Estado"] = ["Cumple" if r >= META else "Pocos datos" if n < MIN_ESPECIFICOS else "Bajo la meta"
+                            for r, n in zip(por_region["Recall"], por_region["Específicos"])]
+    por_region["Región"] = por_region["Región"].map(nombre_region)
+    st.dataframe(por_region.rename(columns={"Recall": "Exhaustividad", "Recall sin margen": "Sin margen (v1.0)"})
+                 .style.format({"Sin margen (v1.0)": "{:.3f}", "Exhaustividad": "{:.3f}", "Precisión": "{:.3f}",
+                                "% marcados": "{:.1f}"})
+                 .map(lambda v: "color: #b45309; font-weight: 600" if v == "Bajo la meta" else "", subset=["Estado"]),
+                 hide_index=True, width="stretch", height=35 * (len(por_region) + 1) + 3)
 
 # ------- monitoreo con los brotes registrados en la app ----------------
 with st.container(border=True):

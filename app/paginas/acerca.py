@@ -1,7 +1,7 @@
 """Pantalla «Acerca del sistema»: arquitectura, modelo y uso responsable."""
 import streamlit as st
 
-from comun import cargar_modelo, conectar_registro, porcentaje
+from comun import PR, cargar_modelo, conectar_registro, porcentaje
 from src import registro as REG
 
 art = cargar_modelo()
@@ -21,7 +21,7 @@ with c2.container(border=True):
     st.markdown("**Backend**  \nMódulos de Python (`src/`)")
     st.caption("Preparación de variables, predicción calibrada, explicación SHAP y registro.")
 with c3.container(border=True):
-    st.markdown(f"**Modelo v{art['version']}**  \n`modelos/modelo_v1.joblib`")
+    st.markdown(f"**Modelo v{art['version']}**  \n`modelos/{PR.RUTA_MODELO.name}`")
     st.caption(f"Random Forest con ponderación de clases y calibración de Platt, entrenado con brotes "
                f"{art['anios_entrenamiento']} ({art['fecha_entrenamiento']}).")
 with c4.container(border=True):
@@ -41,8 +41,9 @@ st.markdown(
 
 st.subheader("Desempeño y niveles")
 st.markdown(
-    f"""- **Nivel alto (≥ {porcentaje(art['niveles']['alto'])}):** umbral elegido con validación cruzada temporal
-  para detectar al menos el 70% de los brotes con diagnóstico específico (RNF05).
+    f"""- **Nivel alto (≥ {porcentaje(art['niveles']['alto'])}):** umbral con margen, elegido con validación cruzada
+  temporal para detectar el 75% de los brotes con diagnóstico específico. RNF05 exige al menos el 70%; los
+  5 puntos extra absorben la variación entre años.
 - **Nivel medio ({porcentaje(art['niveles']['medio'])} a {porcentaje(art['niveles']['alto'])})** y **bajo
   (< {porcentaje(art['niveles']['medio'])})**.
 - Validación cruzada temporal 2019–2025: AUC-PR de {art['metricas_vc']['auc_pr']:.3f} y puntaje de Brier de

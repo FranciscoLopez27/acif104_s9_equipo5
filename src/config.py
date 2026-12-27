@@ -17,6 +17,12 @@ DIR_TAB.mkdir(parents=True, exist_ok=True)
 # --------- reproducibilidad ------------
 SEMILLA = 42
 
+# --------- requisito de confiabilidad (RNF05) ------------
+# exhaustividad mínima exigida en cada año
+META_RECALL = 0.70
+# exhaustividad con que se calcula el umbral: 5 puntos de margen para absorber la variación entre años
+META_UMBRAL = 0.75
+
 # --------- clasificación de las 41 variables --------------------
 GRUPOS = {
     "Conocidas al notificar (predictores)": [

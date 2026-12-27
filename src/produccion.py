@@ -11,7 +11,8 @@ from .config import (CAT, NUM, RAIZ, SEMILLA)
 
 # elegidos en el notebook 02
 PARAMS_RF = {"max_depth":None, "min_samples_leaf":5}
-RUTA_MODELO = RAIZ/"modelos"/"modelo_v1.joblib"
+# v1.1: umbral con margen (la v1.0 se conserva en modelo_v1.joblib)
+RUTA_MODELO = RAIZ/"modelos"/"modelo_v1_1.joblib"
 
 
 # ------entrenamiento------
@@ -65,7 +66,11 @@ def guardar_artefacto(artefacto, ruta=RUTA_MODELO):
   return ruta
 
 def cargar_artefacto(ruta=RUTA_MODELO):
-  return joblib.load(ruta)
+  artefacto = joblib.load(ruta)
+  # La aplicación predice de a un brote: repartir 400 árboles entre hilos cuesta más que evaluarlos en uno,
+  # y con varios usuarios a la vez los hilos compiten entre sí. No cambia las probabilidades.
+  artefacto["modelo"].set_params(n_jobs=1)
+  return artefacto
 
 # ------predicción de un brote nuevo------
 def preparar_brote(entrada, artefacto):
